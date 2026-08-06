@@ -118,7 +118,7 @@ ALTER TABLE certifications
 -- 4 positional slots. Combined with UNIQUE (post_id, position) from the Prisma
 -- schema, this caps a post at 4 images STRUCTURALLY — no counting trigger needed.
 ALTER TABLE post_images
-  ADD CONSTRAINT chk_post_image_position CHECK (position >= 0 AND position <= 3);
+  ADD CONSTRAINT chk_post_image_position CHECK (position >= 0 AND position <= 8);
 
 -- Content must be non-empty after trimming.
 ALTER TABLE posts
