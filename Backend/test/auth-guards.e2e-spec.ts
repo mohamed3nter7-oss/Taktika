@@ -29,6 +29,8 @@ import {
  * ValidationPipe, all exercised through real HTTP.
  */
 
+/** This suite's own fixture namespace: no other suite can delete its rows. */
+const SUITE = 'guards';
 const COUNTRY_CODE = 'ZG';
 
 /**
@@ -62,7 +64,7 @@ describe('Auth guard chain (e2e, real Postgres)', () => {
   async function userWith(status: UserStatus) {
     const user = await ctx.prisma.user.create({
       data: {
-        email: uniqueEmail('guard'),
+        email: uniqueEmail(SUITE, 'guard'),
         passwordHash: '$2b$12$not.used.by.this.suite',
         fullName: 'Guard Fixture',
         role: UserRole.COACH,
@@ -80,12 +82,12 @@ describe('Auth guard chain (e2e, real Postgres)', () => {
   beforeAll(async () => {
     ctx = await createE2eApp({ controllers: [ProbeController] });
     jwt = ctx.app.get(JwtService);
-    await clearE2eUsers(ctx.prisma);
+    await clearE2eUsers(ctx.prisma, SUITE);
     ref = await seedReferenceData(ctx.prisma, COUNTRY_CODE);
   });
 
   afterAll(async () => {
-    await clearE2eUsers(ctx.prisma);
+    await clearE2eUsers(ctx.prisma, SUITE);
     await clearReferenceData(ctx.prisma, COUNTRY_CODE);
     await ctx.close();
   });

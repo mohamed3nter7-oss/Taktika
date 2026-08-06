@@ -27,7 +27,9 @@ import {
  * there to ASSERT §9's "never log tokens".
  */
 
-const COUNTRY_CODE = 'ZF'; // this suite's own fixture, so no other suite deletes it
+/** This suite's own fixture namespace: no other suite can delete its rows. */
+const SUITE = 'flow';
+const COUNTRY_CODE = 'ZF';
 const PASSWORD = 'correct horse battery staple';
 
 /** An ISO date `years` before today, nudged by `days`. */
@@ -55,7 +57,7 @@ describe('Auth flow (e2e, real Postgres)', () => {
   let jwt: JwtService;
 
   const payload = (overrides: Record<string, unknown> = {}) => ({
-    email: uniqueEmail(),
+    email: uniqueEmail(SUITE),
     password: PASSWORD,
     fullName: 'Mohamed Anter',
     role: UserRole.COACH,
@@ -117,12 +119,12 @@ describe('Auth flow (e2e, real Postgres)', () => {
   beforeAll(async () => {
     ctx = await createE2eApp();
     jwt = ctx.app.get(JwtService);
-    await clearE2eUsers(ctx.prisma);
+    await clearE2eUsers(ctx.prisma, SUITE);
     ref = await seedReferenceData(ctx.prisma, COUNTRY_CODE);
   });
 
   afterAll(async () => {
-    await clearE2eUsers(ctx.prisma);
+    await clearE2eUsers(ctx.prisma, SUITE);
     await clearReferenceData(ctx.prisma, COUNTRY_CODE);
     await ctx.close();
   });
@@ -167,7 +169,7 @@ describe('Auth flow (e2e, real Postgres)', () => {
     });
 
     it('lowercases the email so the chk_users_email_lowercase CHECK is only a backstop', async () => {
-      const mixed = uniqueEmail('MiXeD').toUpperCase();
+      const mixed = uniqueEmail(SUITE, 'MiXeD').toUpperCase();
       const user = await register({ email: mixed });
 
       expect(user.email).toBe(mixed.toLowerCase());
@@ -232,7 +234,7 @@ describe('Auth flow (e2e, real Postgres)', () => {
       });
 
       it('creates no user when the age gate rejects', async () => {
-        const email = uniqueEmail();
+        const email = uniqueEmail(SUITE);
         await new ApiClient(ctx.server)
           .post('/auth/register')
           .send(
@@ -388,7 +390,7 @@ describe('Auth flow (e2e, real Postgres)', () => {
 
       const unknownEmail = await new ApiClient(ctx.server)
         .post('/auth/login')
-        .send({ email: uniqueEmail('ghost'), password: user.password })
+        .send({ email: uniqueEmail(SUITE, 'ghost'), password: user.password })
         .expect(401);
 
       expect(asError(wrongPassword).error.code).toBe('INVALID_CREDENTIALS');

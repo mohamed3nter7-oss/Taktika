@@ -219,20 +219,33 @@ export async function seedReferenceData(
   return { countryId: country.id, cityId: city.id };
 }
 
-/** Every address this suite mints ends here, so cleanup can be surgical. */
 export const E2E_EMAIL_DOMAIN = 'e2e.test';
+
+/**
+ * Each suite owns a subdomain of `e2e.test`, so its cleanup can never reach
+ * another suite's rows.
+ *
+ * `--runInBand` already serialises the suites, but relying on that alone made
+ * teardown order load-bearing: a short suite finishing first would delete the
+ * users a longer one was still using. Namespacing removes the dependency
+ * entirely instead of hoping the ordering holds.
+ */
+export const suiteDomain = (suite: string) => `${suite}.${E2E_EMAIL_DOMAIN}`;
 
 let emailCounter = 0;
 
-export function uniqueEmail(prefix = 'user'): string {
+export function uniqueEmail(suite: string, prefix = 'user'): string {
   emailCounter += 1;
-  return `${prefix}-${Date.now().toString(36)}-${emailCounter}@${E2E_EMAIL_DOMAIN}`;
+  return `${prefix}-${Date.now().toString(36)}-${emailCounter}@${suiteDomain(suite)}`;
 }
 
-/** Removes only what this suite created. `refresh_tokens` cascades. */
-export async function clearE2eUsers(prisma: PrismaService): Promise<void> {
+/** Removes only what the named suite created. `refresh_tokens` cascades. */
+export async function clearE2eUsers(
+  prisma: PrismaService,
+  suite: string,
+): Promise<void> {
   await prisma.user.deleteMany({
-    where: { email: { endsWith: `@${E2E_EMAIL_DOMAIN}` } },
+    where: { email: { endsWith: `@${suiteDomain(suite)}` } },
   });
 }
 

@@ -381,6 +381,8 @@ Object keys: `{purpose}/{userId}/{uuid}.{ext}`. Presign TTL: 300 s. Allowed type
 
 ## 13. Testing
 
+e2e entry point is npm run test:e2e only. npx jest --config ./test/jest-e2e.json bypasses the required --experimental-vm-modules node flag and will fail.
+
 Priority order (test what would be catastrophic, not what is easy):
 1. **Authorization matrix** (e2e): every mutating endpoint × {anonymous, wrong user, right user, admin}. Written alongside each feature, not later. This suite must exist before launch.
 2. Auth flows: register → verify → login → refresh rotation → reuse-detection revokes the family.
