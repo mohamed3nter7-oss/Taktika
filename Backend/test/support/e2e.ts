@@ -60,6 +60,12 @@ export class ApiClient {
       .post(`/${API_PREFIX}${path}`)
       .set('X-Forwarded-For', this.ip);
   }
+
+  patch(path: string) {
+    return request(this.server)
+      .patch(`/${API_PREFIX}${path}`)
+      .set('X-Forwarded-For', this.ip);
+  }
 }
 
 // ============================================================================
@@ -249,6 +255,13 @@ export async function clearE2eUsers(
   });
 }
 
+/**
+ * Deletion order is FK-driven: Club→Country and League→Country are
+ * `onDelete: Restrict`, so clubs and leagues must go before cities and the
+ * country. Suites whose users hold club-admin profiles must run
+ * `clearE2eUsers` FIRST — deleting the user cascades the club_admin_profiles
+ * row whose club reference would otherwise block the club delete.
+ */
 export async function clearReferenceData(
   prisma: PrismaService,
   countryCode: string,
@@ -257,6 +270,8 @@ export async function clearReferenceData(
     where: { code: countryCode },
   });
   if (!country) return;
+  await prisma.club.deleteMany({ where: { countryId: country.id } });
+  await prisma.league.deleteMany({ where: { countryId: country.id } });
   await prisma.city.deleteMany({ where: { countryId: country.id } });
   await prisma.country.delete({ where: { id: country.id } });
 }

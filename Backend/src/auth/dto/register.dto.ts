@@ -86,15 +86,18 @@ export class RegisterDto {
   @Matches(/^\+?[0-9]{7,20}$/, { message: 'phone must be a valid number.' })
   phone?: string;
 
-  @ApiPropertyOptional({ maxLength: 160 })
+  // Bounds are PRD 9.2's, identical to UpdateMeDto's. A field that can be set
+  // at registration and then edited must accept the same range in both places
+  // — otherwise a value survives sign-up that its own edit form rejects.
+  @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
   @IsString()
-  @MaxLength(160)
+  @MaxLength(120)
   headline?: string;
 
-  @ApiPropertyOptional({ maxLength: 2000 })
+  @ApiPropertyOptional({ maxLength: 1000 })
   @IsOptional()
   @IsString()
-  @MaxLength(2000)
+  @MaxLength(1000)
   bio?: string;
 }

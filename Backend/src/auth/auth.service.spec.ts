@@ -5,6 +5,7 @@ import * as bcrypt from 'bcrypt';
 import { ErrorCode } from '../common/errors/error-codes';
 import { UserRole, UserStatus } from '../generated/prisma/client';
 import type { PrismaService } from '../prisma/prisma.service';
+import type { ReferenceService } from '../reference/reference.service';
 import { AuthService } from './auth.service';
 import type { LoginDto } from './dto/login.dto';
 import type { RegisterDto } from './dto/register.dto';
@@ -102,10 +103,18 @@ function buildService() {
     NODE_ENV: 'test',
   });
 
+  // Admits the fixture city/country pair so registration reaches the logic
+  // under test. Whether the pair is genuinely valid is a question about real
+  // rows, so it is asserted in the e2e suite against real Postgres, not here.
+  const reference = {
+    assertCityInCountry: (): Promise<void> => Promise.resolve(),
+  };
+
   const service = new AuthService(
     prisma as unknown as PrismaService,
     jwt,
     config,
+    reference as unknown as ReferenceService,
   );
 
   return { service, prisma, jwt };

@@ -6,8 +6,10 @@ import { UserRole } from '../generated/prisma/client';
  *
  * Extracted purely so CLAUDE.md §13's "unit tests only for genuinely complex
  * pure logic (token rotation)" is testable without mocking Prisma. This is not
- * a layer: `AuthService` imports these as plain functions, and nothing else
- * does.
+ * a layer: `AuthService` imports these as plain functions. `ProfilesService`
+ * also imports `calculateAge` (public profiles expose age, not birth date) —
+ * the calendar arithmetic below is subtle enough that duplicating it would be
+ * worse than sharing it.
  */
 
 // =============================================================================

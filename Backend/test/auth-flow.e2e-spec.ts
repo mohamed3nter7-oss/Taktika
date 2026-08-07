@@ -30,6 +30,12 @@ import {
 /** This suite's own fixture namespace: no other suite can delete its rows. */
 const SUITE = 'flow';
 const COUNTRY_CODE = 'ZF';
+/**
+ * A second country, so "this city is not in that country" can be posed with
+ * two rows that both genuinely exist — the only shape of that bug the foreign
+ * keys cannot catch on their own.
+ */
+const FOREIGN_COUNTRY_CODE = 'ZE';
 const PASSWORD = 'correct horse battery staple';
 
 /** An ISO date `years` before today, nudged by `days`. */
@@ -54,6 +60,7 @@ interface RegisteredBody {
 describe('Auth flow (e2e, real Postgres)', () => {
   let ctx: E2eContext;
   let ref: ReferenceData;
+  let foreignRef: ReferenceData;
   let jwt: JwtService;
 
   const payload = (overrides: Record<string, unknown> = {}) => ({
@@ -121,11 +128,13 @@ describe('Auth flow (e2e, real Postgres)', () => {
     jwt = ctx.app.get(JwtService);
     await clearE2eUsers(ctx.prisma, SUITE);
     ref = await seedReferenceData(ctx.prisma, COUNTRY_CODE);
+    foreignRef = await seedReferenceData(ctx.prisma, FOREIGN_COUNTRY_CODE);
   });
 
   afterAll(async () => {
     await clearE2eUsers(ctx.prisma, SUITE);
     await clearReferenceData(ctx.prisma, COUNTRY_CODE);
+    await clearReferenceData(ctx.prisma, FOREIGN_COUNTRY_CODE);
     await ctx.close();
   });
 
@@ -195,9 +204,105 @@ describe('Auth flow (e2e, real Postgres)', () => {
         .send(payload({ countryId: 987654 }))
         .expect(400);
 
-      // §5: no check-then-insert. The FK fails and §8's filter translates it.
+      // Caught by the city-in-country check; the FK stays as the backstop
+      // underneath it. Either way §8 is what the caller sees — a Prisma code
+      // never reaches the wire.
       expect(asError(res).error.code).toBe('VALIDATION_ERROR');
       expect(JSON.stringify(res.body)).not.toContain('P2003');
+    });
+
+    describe('city must belong to the country (PRD 9.1)', () => {
+      it('rejects a city from another country and creates no user', async () => {
+        const email = uniqueEmail(SUITE);
+
+        const res = await new ApiClient(ctx.server)
+          .post('/auth/register')
+          .send(
+            payload({
+              email,
+              countryId: ref.countryId,
+              cityId: foreignRef.cityId,
+            }),
+          )
+          .expect(400);
+
+        expect(asError(res).error.code).toBe('VALIDATION_ERROR');
+
+        // Both ids exist, so every foreign key on `users` is satisfiable —
+        // this pairing is wrong in a way only the belongs-to check can see.
+        // Before that check existed, this request created an account whose
+        // stated city was in a country it had never been in.
+        await expect(
+          ctx.prisma.user.findUnique({ where: { email } }),
+        ).resolves.toBeNull();
+      });
+
+      it('rejects an unknown cityId', async () => {
+        const res = await new ApiClient(ctx.server)
+          .post('/auth/register')
+          .send(payload({ cityId: 987654 }))
+          .expect(400);
+
+        expect(asError(res).error.code).toBe('VALIDATION_ERROR');
+      });
+
+      it('accepts any genuinely matching pair, not just the default fixture', async () => {
+        // The control: proves the two rejections above are the check working
+        // rather than the endpoint refusing everything unfamiliar.
+        await new ApiClient(ctx.server)
+          .post('/auth/register')
+          .send(
+            payload({
+              countryId: foreignRef.countryId,
+              cityId: foreignRef.cityId,
+            }),
+          )
+          .expect(201);
+      });
+    });
+
+    describe('headline and bio accept exactly what the profile editor does', () => {
+      // PRD 9.2 sets 120/1000, and PATCH /users/me enforces those. Registration
+      // once allowed 160/2000, so a value could be set at sign-up that its own
+      // edit form would then reject. These pin both ends to the same numbers.
+      it('accepts a headline of exactly 120 and a bio of exactly 1000', async () => {
+        await new ApiClient(ctx.server)
+          .post('/auth/register')
+          .send(payload({ headline: 'h'.repeat(120), bio: 'b'.repeat(1000) }))
+          .expect(201);
+      });
+
+      it('rejects a headline of 121', async () => {
+        const res = await new ApiClient(ctx.server)
+          .post('/auth/register')
+          .send(payload({ headline: 'h'.repeat(121) }))
+          .expect(400);
+
+        expect(asError(res).error.code).toBe('VALIDATION_ERROR');
+        expect(asError(res).error.details.join(' ')).toContain('headline');
+      });
+
+      it('rejects a bio of 1001', async () => {
+        const res = await new ApiClient(ctx.server)
+          .post('/auth/register')
+          .send(payload({ bio: 'b'.repeat(1001) }))
+          .expect(400);
+
+        expect(asError(res).error.code).toBe('VALIDATION_ERROR');
+        expect(asError(res).error.details.join(' ')).toContain('bio');
+      });
+
+      it('stores a max-length headline intact', async () => {
+        const headline = 'h'.repeat(120);
+        const user = await register({ headline });
+
+        const row = await ctx.prisma.user.findUniqueOrThrow({
+          where: { id: user.id },
+          select: { headline: true },
+        });
+        // TEXT columns, no DB-level length cap — nothing truncates silently.
+        expect(row.headline).toBe(headline);
+      });
     });
 
     describe('role-aware age gate (FR-AUTH-1)', () => {

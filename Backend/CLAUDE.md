@@ -415,3 +415,10 @@ npm run test / npm run test:e2e
 Order: **`common/` (filter, correlation, ValidationPipe, `@Public`, `@CurrentUser`) → `prisma/` → `auth` → `profiles` (+ reference-data seed) → `posts` + `media` → `feed`/`likes`/`saves`/`comments` → `follows` → `search` → `notifications` → `messaging` + realtime last.**
 
 A module is done when: DTOs validate all inputs · service enforces ownership + soft-delete filters + select whitelists · errors flow through the global filter with stable codes · list endpoints use keyset pagination · authorization-matrix tests pass · OpenAPI annotations present.
+
+## 17. Build log
+
+- Auth module: complete, verified against real Postgres 16 (66/66 e2e). Migrations `init` + `constraints_triggers_indexes` applied.
+- Validation parity closed between auth and profiles: `register.dto.ts` now uses PRD 9.2's headline 120 / bio 1000 (was 160/2000), and registration validates city-belongs-to-country via `ReferenceService.assertCityInCountry` (AuthModule imports ReferenceModule) — the FKs prove existence only. Both are regression-tested in `auth-flow.e2e-spec.ts`, verified failing without the fix.
+- Profiles + reference modules: complete (121/121 e2e total, also proven with `--maxWorkers=4`). Completion at `POST /auth/register/profile`; public profiles expose computed `age`, never DOB. Reference seed (`npm run db:seed` / `npx prisma db seed`, ts-node) is idempotent: EG+SA countries, 4 leagues, 18 Egyptian Premier League clubs. Role→table map in `src/profiles/role-profile.map.ts` — `CLUB_ADMIN` → `club_admin_profiles`; `admin_profiles` is unreachable from any registration/completion path. Build note: `prisma/` and `prisma.config.ts` are excluded in `tsconfig.build.json` so dist keeps the `dist/main.js` layout `start:prod` needs — do not re-include them.
+- Incident: a hand-edited init migration.sql picked up a trailing comma after apply — caused a P3018 reset failure. Lesson already in §4 ("never edit an applied migration"); this is the concrete instance that proved why.

@@ -10,6 +10,8 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { ProfileCompleteGuard } from './common/guards/profile-complete.guard';
 import { CorrelationIdInterceptor } from './common/interceptors/correlation-id.interceptor';
 import { PrismaModule } from './prisma/prisma.module';
+import { ProfilesModule } from './profiles/profiles.module';
+import { ReferenceModule } from './reference/reference.module';
 
 @Module({
   imports: [
@@ -24,6 +26,8 @@ import { PrismaModule } from './prisma/prisma.module';
     ]),
     PrismaModule,
     AuthModule,
+    ReferenceModule,
+    ProfilesModule,
   ],
   controllers: [AppController],
   providers: [

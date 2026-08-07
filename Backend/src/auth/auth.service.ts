@@ -14,6 +14,7 @@ import { ErrorCode } from '../common/errors/error-codes';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
 import { UserStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { ReferenceService } from '../reference/reference.service';
 import {
   decideRefresh,
   generateRefreshToken,
@@ -84,6 +85,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    private readonly reference: ReferenceService,
   ) {}
 
   // ===========================================================================
@@ -99,6 +101,15 @@ export class AuthService {
         message: `Minimum age for this role is ${minimumAgeForRole(dto.role)}.`,
       });
     }
+
+    // The FKs prove both ids EXIST but not that the city sits in that country
+    // (PRD 9.1) — no constraint expresses that, so it is checked here, exactly
+    // as PATCH /users/me does. Not the check-then-insert §5 forbids: that rule
+    // is about uniqueness races, and a city never changes country (EC-7 also
+    // forbids deleting reference rows), so there is no race to lose.
+    // Deliberately before the bcrypt hash — a bad pair should not cost a
+    // cost-12 KDF run on a public endpoint.
+    await this.reference.assertCityInCountry(dto.cityId, dto.countryId);
 
     const passwordHash = await bcrypt.hash(dto.password, BCRYPT_COST);
     const user = await this.createUser(dto, passwordHash);

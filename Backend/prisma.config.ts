@@ -21,7 +21,8 @@ export default defineConfig({
 
   migrations: {
     path: 'prisma/migrations',
-    // Enable once prisma/seed.ts exists:
-    // seed: 'tsx prisma/seed.ts',
+    // ts-node rather than tsx: already a devDependency, and §15 gates adding
+    // dependencies. `-r ts-node/register` so resolution never depends on .bin.
+    seed: 'node -r ts-node/register prisma/seed.ts',
   },
 });

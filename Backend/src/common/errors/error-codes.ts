@@ -33,6 +33,18 @@ export const ErrorCode = {
   UNDERAGE: 'UNDERAGE',
   /** PENDING_PROFILE user reaching past the auth/profile-completion endpoints. */
   PROFILE_INCOMPLETE: 'PROFILE_INCOMPLETE',
+
+  // --- profiles ---
+  /**
+   * The role-block in a completion/update body is missing or does not match
+   * the caller's own JWT role. One code for both: which block was wrong is
+   * obvious to a legitimate client and useless to anyone else.
+   */
+  ROLE_MISMATCH: 'ROLE_MISMATCH',
+  /** Role profile row already exists — completion is one-shot per account. */
+  PROFILE_ALREADY_COMPLETED: 'PROFILE_ALREADY_COMPLETED',
+  /** club_admin_profiles.club_id is unique: one admin per club in v1 (PRD A.2). */
+  CLUB_ALREADY_MANAGED: 'CLUB_ALREADY_MANAGED',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

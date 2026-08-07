@@ -1,4 +1,13 @@
 {
+  // For ts-node invocations only (db:seed, prisma db seed): the generated
+  // Prisma client imports its own files with .js suffixes (nodenext style);
+  // tsc and jest resolve those to the .ts sources, and experimentalResolver
+  // makes ts-node do the same. transpileOnly skips the redundant type-check —
+  // build and lint already cover it.
+  "ts-node": {
+    "transpileOnly": true,
+    "experimentalResolver": true
+  },
   "compilerOptions": {
     "module": "nodenext",
     "moduleResolution": "nodenext",
