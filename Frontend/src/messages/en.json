@@ -1,0 +1,370 @@
+{
+  "common": {
+    "appName": "Taktika",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "back": "Back",
+    "continue": "Continue",
+    "loading": "Loading…",
+    "optional": "optional",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "selectPlaceholder": "Select…",
+    "searchPlaceholder": "Search…",
+    "noResults": "No matches",
+    "skipToContent": "Skip to main content"
+  },
+  "landing": {
+    "meta": {
+      "title": "Taktika — a professional profile for footballers",
+      "description": "Taktika is where footballers in Egypt build a professional profile that scouts, coaches and clubs can actually find: positions, physicals, club history and your own work, in one place.",
+      "ogAlt": "Taktika — a professional profile for footballers"
+    },
+    "hero": {
+      "eyebrow": "For players, first",
+      "title": "A professional identity in football that scouts can actually find.",
+      "subtitle": "Your position, your physicals, the clubs you have played for and the work you have done — structured so the people who sign players can search it. Not a highlight clip lost in a group chat.",
+      "cta": "Join as a player",
+      "secondaryPrompt": "Already have an account?",
+      "secondaryCta": "Sign in"
+    },
+    "problem": {
+      "title": "Why good players stay invisible",
+      "items": {
+        "network": {
+          "title": "Talent stops at the edge of a personal network",
+          "body": "Getting seen depends on who your coach happens to know. Play outside that circle and, as far as the game is concerned, you are not there."
+        },
+        "unverifiable": {
+          "title": "Anyone can claim anything",
+          "body": "A trial, a club, a licence — all of it arrives as a sentence in a message. Nothing is structured, so nothing can be checked or compared."
+        },
+        "nohome": {
+          "title": "There is no professional home for football",
+          "body": "Careers live in scattered chats and clips that disappear. Every other industry has somewhere to keep a track record. This one does not."
+        }
+      }
+    },
+    "how": {
+      "title": "How Taktika works",
+      "steps": {
+        "profile": {
+          "title": "Create your player profile",
+          "body": "Position, preferred foot, physicals and the clubs you have played for — the fields scouts actually filter on."
+        },
+        "share": {
+          "title": "Share your work",
+          "body": "Post updates, results and clips to a feed built for the football industry rather than a general audience."
+        },
+        "discovered": {
+          "title": "Get discovered",
+          "body": "Scouts and clubs search by position, age, city and league level. A complete profile is what puts you in those results."
+        }
+      }
+    },
+    "profileFields": {
+      "title": "What goes on a player profile",
+      "subtitle": "Signing up takes a position and two taps. The rest you can build up over time.",
+      "items": {
+        "positions": {
+          "title": "Positions",
+          "body": "A primary position, and a secondary one if you cover more than one role."
+        },
+        "foot": {
+          "title": "Preferred foot",
+          "body": "Left, right or both — one of the first things a scout filters on."
+        },
+        "physicals": {
+          "title": "Height and weight",
+          "body": "Optional, but they answer a question every recruiter asks."
+        },
+        "clubs": {
+          "title": "Club history",
+          "body": "Every club with start and end dates, so your career reads as a history rather than a snapshot."
+        },
+        "certifications": {
+          "title": "Certifications",
+          "body": "Courses and licences recorded with the body that issued them."
+        },
+        "portfolio": {
+          "title": "Portfolio link",
+          "body": "One link to your reel or profile elsewhere, so your actual work is one tap away."
+        }
+      },
+      "note": "Club history and certifications are added from your profile once you are in — they are not part of signing up."
+    },
+    "roles": {
+      "title": "Other roles are coming",
+      "body": "Coaches, scouts, analysts, physical therapists and club administrators are next. Player accounts are open now.",
+      "badge": "Coming soon"
+    },
+    "footer": {
+      "tagline": "A professional network for football. Egypt first.",
+      "about": "About",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "rights": "All rights reserved."
+    }
+  },
+  "auth": {
+    "shell": {
+      "backToHome": "Back to Taktika"
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Welcome back.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgot": "Forgot your password?",
+      "noAccount": "New to Taktika?",
+      "register": "Create an account",
+      "unverifiedCta": "Resend the verification email"
+    },
+    "register": {
+      "title": "Create your player account",
+      "stepLabel": "Step {current} of {total}",
+      "stepProgress": "Step {current} of {total}: {name}",
+      "steps": {
+        "account": "Your account",
+        "verify": "Verify email",
+        "profile": "Player details"
+      },
+      "account": {
+        "title": "Create your account",
+        "subtitle": "Four things to type. Everything else is a tap.",
+        "credentialsLegend": "Sign-in details",
+        "identityLegend": "About you",
+        "email": "Email",
+        "emailHint": "We send one verification message here. Nothing else.",
+        "password": "Password",
+        "passwordHint": "At least {min} characters, up to {maxBytes} bytes. Arabic letters use two bytes each, so about {arabicChars} characters.",
+        "fullName": "Full name",
+        "fullNameHint": "As you want it to appear to scouts and clubs.",
+        "dateOfBirth": "Date of birth",
+        "ageRule": "Players must be at least {minimumAge}. We use this to show your age on your profile — never your date of birth.",
+        "country": "Country",
+        "city": "City",
+        "cityDisabled": "Choose a country first",
+        "moreDetails": "Add a headline and bio",
+        "hideDetails": "Hide headline and bio",
+        "headline": "Headline",
+        "headlineHint": "One line under your name. For example: Left winger, Cairo.",
+        "bio": "Bio",
+        "bioHint": "A short introduction. You can change this any time.",
+        "submit": "Create account",
+        "submitting": "Creating account…",
+        "haveAccount": "Already have an account?",
+        "emailTakenAction": "Sign in instead"
+      },
+      "verify": {
+        "title": "Check your inbox",
+        "bodyWithEmail": "We sent a verification link to <addr>{email}</addr>. Open it to activate your account and finish your profile.",
+        "bodyWithoutEmail": "We sent a verification link to the address you registered with. Open it to activate your account and finish your profile.",
+        "whyBlocking": "You will need to verify before you can sign in — it is how we keep fake accounts off the platform.",
+        "resend": "Resend email",
+        "resending": "Sending…",
+        "resent": "Sent. Check your inbox again.",
+        "cooldown": "You can request another in {seconds}s.",
+        "capped": "You have reached the limit of 3 verification emails per hour. Try again later, or check your spam folder.",
+        "unavailable": "Resending is not available yet. If the email has not arrived, check your spam folder.",
+        "wrongEmail": "Used the wrong address?",
+        "startOver": "Start again"
+      },
+      "profile": {
+        "title": "Your player details",
+        "subtitle": "This is what makes you findable. It takes about thirty seconds.",
+        "whyRequired": "A player without a position does not appear in search, so this step cannot be skipped.",
+        "moreDetails": "Add more details",
+        "hideDetails": "Hide extra details",
+        "optionalNote": "All optional. You can add them later from your profile.",
+        "submit": "Finish and continue",
+        "submitting": "Saving…",
+        "skip": "Skip the extra details"
+      }
+    },
+    "verifyEmail": {
+      "title": "Verifying your email",
+      "verifying": "Checking your link…",
+      "successTitle": "Email verified",
+      "successBody": "Your account is active. Sign in to finish your profile.",
+      "alreadyTitle": "Already verified",
+      "alreadyBody": "This link has been used. Your email is confirmed — sign in to carry on.",
+      "expiredTitle": "This link has expired",
+      "expiredBody": "Verification links last 24 hours. Request a new one and we will send another.",
+      "missingTitle": "Nothing to verify",
+      "missingBody": "This link is missing its verification token. Open the link from your email exactly as it was sent.",
+      "continueTitle": "Sign in to finish your profile",
+      "continueSubtitle": "One step left: your position and playing details.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Continue",
+      "submitting": "Signing in…",
+      "goToLogin": "Go to sign in"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "subtitle": "Enter your email and we will send you a reset link.",
+      "email": "Email",
+      "submit": "Send reset link",
+      "submitting": "Sending…",
+      "sentTitle": "Check your inbox",
+      "sentBody": "If an account exists for that address, a reset link is on its way. The link is valid for one hour.",
+      "backToLogin": "Back to sign in",
+      "unavailableTitle": "Not available yet",
+      "unavailableBody": "Password reset is not switched on yet. If you cannot get into your account, contact us and we will sort it out."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "password": "New password",
+      "submit": "Update password",
+      "submitting": "Updating…",
+      "successTitle": "Password updated",
+      "successBody": "You have been signed out everywhere else. Sign in with your new password.",
+      "missingTitle": "This link is incomplete",
+      "missingBody": "The reset link is missing its token. Open the link from your email exactly as it was sent.",
+      "goToLogin": "Go to sign in",
+      "unavailableTitle": "Not available yet",
+      "unavailableBody": "Password reset is not switched on yet. If you cannot get into your account, contact us and we will sort it out."
+    },
+    "password": {
+      "strengthLabel": "Password strength",
+      "strength": {
+        "empty": "—",
+        "weak": "Weak",
+        "fair": "Fair",
+        "good": "Good",
+        "strong": "Strong"
+      },
+      "rules": {
+        "length": "At least {min} characters",
+        "letter": "Contains a letter",
+        "number": "Contains a number"
+      },
+      "advisory": "Letters and numbers together make a password much harder to guess. Only the length is required."
+    }
+  },
+  "feed": {
+    "title": "You are in",
+    "subtitle": "The feed is not built yet. This screen exists to prove the session works end to end.",
+    "sessionHeading": "Signed in as",
+    "verifiedYes": "Email verified",
+    "verifiedNo": "Email not verified",
+    "rawHeading": "GET /auth/me",
+    "signOut": "Sign out"
+  },
+  "guard": {
+    "checking": "Checking your session…",
+    "redirecting": "Taking you to the right place…"
+  },
+  "roles": {
+    "player": {
+      "name": "Player",
+      "fields": {
+        "primaryPosition": {
+          "label": "Main position",
+          "hint": "The position you would be signed for."
+        },
+        "secondaryPosition": {
+          "label": "Second position",
+          "hint": "Only if you genuinely cover another role. It must differ from your main position."
+        },
+        "preferredFoot": {
+          "label": "Preferred foot"
+        },
+        "leagueLevel": {
+          "label": "Level you play at",
+          "hint": "The level of your current or most recent team."
+        },
+        "heightCm": {
+          "label": "Height",
+          "hint": "In centimetres, between {min} and {max}."
+        },
+        "weightKg": {
+          "label": "Weight",
+          "hint": "In kilograms, between {min} and {max}."
+        },
+        "jerseyNumber": {
+          "label": "Shirt number",
+          "hint": "Between {min} and {max}."
+        },
+        "portfolioLink": {
+          "label": "Portfolio link",
+          "hint": "A link to your reel or profile elsewhere. Must start with http:// or https://"
+        }
+      }
+    }
+  },
+  "enums": {
+    "playerPositions": {
+      "GOALKEEPER": "Goalkeeper",
+      "RIGHT_BACK": "Right back",
+      "CENTER_BACK": "Centre back",
+      "LEFT_BACK": "Left back",
+      "DEFENSIVE_MIDFIELDER": "Defensive midfielder",
+      "CENTRAL_MIDFIELDER": "Central midfielder",
+      "ATTACKING_MIDFIELDER": "Attacking midfielder",
+      "RIGHT_WINGER": "Right winger",
+      "LEFT_WINGER": "Left winger",
+      "STRIKER": "Striker"
+    },
+    "preferredFeet": {
+      "LEFT": "Left",
+      "RIGHT": "Right",
+      "BOTH": "Both"
+    },
+    "leagueLevels": {
+      "PREMIER": "Premier League",
+      "SECOND_DIVISION": "Second Division",
+      "THIRD_DIVISION": "Third Division",
+      "YOUTH_ACADEMY": "Youth academy",
+      "AMATEUR": "Amateur"
+    }
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "emailTooLong": "Email addresses can be at most 255 characters.",
+    "passwordTooShort": "Password must be at least {min} characters.",
+    "passwordTooLong": "Password is too long. The limit is {maxBytes} bytes — about {arabicChars} characters in Arabic.",
+    "fullNameTooShort": "Enter your full name.",
+    "fullNameTooLong": "Name must be 100 characters or fewer.",
+    "date": "Enter a valid date.",
+    "dateInFuture": "Date of birth cannot be in the future.",
+    "underage": "You must be at least {minimumAge} to register as a player.",
+    "headlineTooLong": "Headline must be 120 characters or fewer.",
+    "bioTooLong": "Bio must be 1000 characters or fewer.",
+    "number": "Enter a whole number.",
+    "range": "Enter a number between {min} and {max}.",
+    "maxLength": "Must be {maxLength} characters or fewer.",
+    "url": "Enter a full link starting with http:// or https://",
+    "secondaryDiffersFromPrimary": "Your second position must differ from your main position."
+  },
+  "errors": {
+    "VALIDATION_ERROR": "Some details need correcting. Check the highlighted fields.",
+    "UNAUTHORIZED": "Your session has ended. Sign in again to continue.",
+    "FORBIDDEN": "You do not have access to that.",
+    "NOT_FOUND": "We could not find that.",
+    "CONFLICT": "That conflicts with something that already exists.",
+    "RATE_LIMITED": "Too many attempts. Wait a moment and try again.",
+    "RATE_LIMITED_COUNTDOWN": "Too many attempts. Try again in {seconds}s.",
+    "INTERNAL_ERROR": "Something went wrong on our side. Try again in a moment.",
+    "INVALID_CREDENTIALS": "That email and password do not match an account.",
+    "INVALID_REFRESH_TOKEN": "Your session has expired. Sign in again.",
+    "INVALID_VERIFICATION_TOKEN": "This verification link is invalid or has expired.",
+    "EMAIL_TAKEN": "An account already uses this email.",
+    "EMAIL_NOT_VERIFIED": "Verify your email address before signing in. Check your inbox for the link we sent.",
+    "EMAIL_ALREADY_VERIFIED": "This email is already verified.",
+    "ACCOUNT_SUSPENDED": "This account has been suspended. Contact us if you think that is a mistake.",
+    "UNDERAGE": "You do not meet the minimum age for this account type.",
+    "PROFILE_INCOMPLETE": "Finish your profile before continuing.",
+    "ROLE_MISMATCH": "Those details do not match your account type. Reload the page and try again.",
+    "PROFILE_ALREADY_COMPLETED": "Your profile is already set up.",
+    "CLUB_ALREADY_MANAGED": "That club already has an administrator.",
+    "AFFILIATION_ALREADY_OPEN": "You already have an open spell at that club. Close it first.",
+    "NETWORK_ERROR": "We could not reach Taktika. Check your connection and try again.",
+    "UNKNOWN_ERROR": "Something went wrong. Try again in a moment.",
+    "correlation": "Reference: {id}"
+  }
+}

@@ -45,6 +45,16 @@ export const ErrorCode = {
   PROFILE_ALREADY_COMPLETED: 'PROFILE_ALREADY_COMPLETED',
   /** club_admin_profiles.club_id is unique: one admin per club in v1 (PRD A.2). */
   CLUB_ALREADY_MANAGED: 'CLUB_ALREADY_MANAGED',
+
+  // --- career ---
+  /**
+   * `uq_affiliation_one_current_per_club` fired: the caller already has an
+   * open (end_date IS NULL) affiliation with that club. Deliberately narrow —
+   * open affiliations at DIFFERENT clubs and overlapping date ranges are both
+   * permitted (PRD 9.2 edge cases), and nothing in the application blocks
+   * them. This code means "close the open one first", not "one club only".
+   */
+  AFFILIATION_ALREADY_OPEN: 'AFFILIATION_ALREADY_OPEN',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

@@ -7,6 +7,13 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { calculateAge } from '../auth/auth.logic';
+import {
+  AFFILIATION_ORDER_BY,
+  AFFILIATION_SELECT,
+  CERTIFICATION_ORDER_BY,
+  CERTIFICATION_SELECT,
+  mapAffiliation,
+} from '../career/career.map';
 import { ErrorCode } from '../common/errors/error-codes';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
 import {
@@ -41,6 +48,11 @@ import {
  * `dateOfBirth` is fetched but NEVER serialized: the wire carries a computed
  * `age` instead, so minors' birth dates are not public. No email, phone,
  * passwordHash, or status here (§5).
+ *
+ * Certifications and affiliations are selected as relations of this aggregate
+ * root (§3), not fetched through CareerService — one query instead of three,
+ * and it keeps the dependency pointing career → profiles. The shapes come from
+ * career.map.ts so the embed and the career endpoints cannot drift.
  */
 const PUBLIC_USER_SELECT = {
   id: true,
@@ -62,6 +74,11 @@ const PUBLIC_USER_SELECT = {
   analystProfile: { select: ANALYST_PROFILE_SELECT },
   therapistProfile: { select: THERAPIST_PROFILE_SELECT },
   clubAdminProfile: { select: CLUB_ADMIN_PROFILE_SELECT },
+  certifications: {
+    select: CERTIFICATION_SELECT,
+    orderBy: CERTIFICATION_ORDER_BY,
+  },
+  affiliations: { select: AFFILIATION_SELECT, orderBy: AFFILIATION_ORDER_BY },
 } satisfies Prisma.UserSelect;
 
 type PublicUserRow = Prisma.UserGetPayload<{
@@ -228,8 +245,8 @@ export class ProfilesService {
     }
 
     // Mapped field-by-field: what goes on the wire is exactly this list.
-    // Additive by design — certifications, affiliations, postsCount and
-    // viewer.isFollowing join this shape when their modules land.
+    // Additive by design — postsCount and viewer.isFollowing join this shape
+    // when their modules land, as certifications/affiliations just did.
     return {
       id: row.id,
       fullName: row.fullName,
@@ -245,8 +262,33 @@ export class ProfilesService {
       followingCount: row.followingCount,
       createdAt: row.createdAt,
       profile: this.pickRoleProfile(row),
+      certifications: row.certifications,
+      // isCurrent is derived here, once, by the career module's own mapper —
+      // there is no such column (PRD 7.3).
+      affiliations: row.affiliations.map(mapAffiliation),
       viewer: { isSelf: viewer.sub === row.id },
     };
+  }
+
+  /**
+   * Exported seam for other modules (§3): career asks whether a target user is
+   * publicly visible instead of querying `users` itself.
+   *
+   * Same concealment rule as `getPublicProfile` and stated once here —
+   * SUSPENDED, DELETED and both PENDING_* statuses are a 404, never a 403 that
+   * confirms the account exists (§8).
+   */
+  async assertUserVisible(id: string): Promise<void> {
+    const user = await this.prisma.user.findFirst({
+      where: { id, status: UserStatus.ACTIVE },
+      select: { id: true },
+    });
+    if (!user) {
+      throw new NotFoundException({
+        code: ErrorCode.NOT_FOUND,
+        message: 'User not found.',
+      });
+    }
   }
 
   /** Hydration helper for later modules (search, feed): row → its role block. */

@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* ===========================================================================
+ * RTL CONVENTION — read before adding any style (PRD §9.12)
+ *
+ * One stylesheet serves both English (LTR) and Arabic (RTL). The direction is
+ * flipped by `dir` on <html> in app/[locale]/layout.tsx, and nothing else
+ * mirrors automatically. So use LOGICAL properties, never physical ones:
+ *
+ *   margin-inline-start   NOT  margin-left      (ms-* NOT ml-*)
+ *   padding-inline-end    NOT  padding-right    (pe-* NOT pr-*)
+ *   inset-inline-start    NOT  left             (start-* NOT left-*)
+ *   text-align: start     NOT  text-align: left (text-start NOT text-left)
+ *   border-inline-start   NOT  border-left      (border-s-* NOT border-l-*)
+ *
+ * Tailwind ships the logical variants above; there is no reason to reach for
+ * the physical ones. Physical properties are correct only when the direction
+ * genuinely is physical (a drop shadow, an icon that must not mirror).
+ * =========================================================================== */
+
+/* ===========================================================================
+ * Token → utility mapping.
+ *
+ * `inline` means the generated utilities reference the --tk-* custom properties
+ * directly instead of copying their values, so tokens.css stays the only place
+ * a value is ever written. Consequence to respect: use `bg-surface`, not
+ * `bg-[--tk-surface]` and never `bg-[#141a17]`.
+ * =========================================================================== */
+@theme inline {
+  --color-bg: var(--tk-bg);
+  --color-bg-elevated: var(--tk-bg-elevated);
+  --color-surface: var(--tk-surface);
+  --color-surface-hover: var(--tk-surface-hover);
+  --color-border: var(--tk-border);
+  --color-border-strong: var(--tk-border-strong);
+
+  --color-text: var(--tk-text);
+  --color-muted: var(--tk-muted);
+  --color-faint: var(--tk-faint);
+
+  --color-accent: var(--tk-accent);
+  --color-accent-hover: var(--tk-accent-hover);
+  --color-accent-fg: var(--tk-accent-fg);
+  --color-accent-text: var(--tk-accent-text);
+  --color-accent-soft: var(--tk-accent-soft);
+
+  --color-danger: var(--tk-danger);
+  --color-danger-soft: var(--tk-danger-soft);
+  --color-warning: var(--tk-warning);
+  --color-warning-soft: var(--tk-warning-soft);
+  --color-success: var(--tk-success);
+  --color-success-soft: var(--tk-success-soft);
+
+  --spacing: var(--tk-space);
+
+  --radius-sm: var(--tk-radius-sm);
+  --radius-md: var(--tk-radius-md);
+  --radius-lg: var(--tk-radius-lg);
+  --radius-xl: var(--tk-radius-xl);
+
+  --text-xs: var(--tk-text-xs);
+  --text-sm: var(--tk-text-sm);
+  --text-base: var(--tk-text-base);
+  --text-lg: var(--tk-text-lg);
+  --text-xl: var(--tk-text-xl);
+  --text-2xl: var(--tk-text-2xl);
+  --text-3xl: var(--tk-text-3xl);
+  --text-4xl: var(--tk-text-4xl);
+
+  --shadow-sm: var(--tk-shadow-sm);
+  --shadow-md: var(--tk-shadow-md);
+  --shadow-lg: var(--tk-shadow-lg);
+
+  /* Set per-locale in app/[locale]/layout.tsx: Inter for en, Cairo for ar.
+   * Only the active script's font is loaded — see PRD §21.1's 250 KB budget. */
+  --font-sans: var(--font-locale), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    /* Arabic ascenders/descenders need more room than Latin at the same size. */
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--tk-bg);
+    color: var(--tk-text);
+    font-family: var(--font-sans);
+  }
+
+  /* One focus treatment everywhere, so "is this reachable by keyboard" is
+   * always answerable by looking (PRD §22.4). :focus-visible rather than
+   * :focus so a mouse click on a button does not leave a ring behind. */
+  :focus-visible {
+    outline: 2px solid var(--tk-focus);
+    outline-offset: 2px;
+    border-radius: var(--tk-radius-sm);
+  }
+
+  /* The UA default is a physical `left`, which is wrong in Arabic. */
+  ol,
+  ul {
+    list-style-position: outside;
+  }
+
+  /* Native date/number controls render light-on-light in some engines unless
+   * told otherwise; color-scheme on :root covers most, this covers Chromium. */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) opacity(0.6);
+    cursor: pointer;
+  }
+
+  /* Number spinners are a 16px hit target inside a 44px control — remove them
+   * and let people type. Height/weight/jersey are typed, not nudged. */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+}
+
+/* PRD §22.4: motion is decoration, never the only signal for a state change. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

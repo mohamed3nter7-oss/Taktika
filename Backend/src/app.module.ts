@@ -6,6 +6,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
+import { CareerModule } from './career/career.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { ProfileCompleteGuard } from './common/guards/profile-complete.guard';
 import { CorrelationIdInterceptor } from './common/interceptors/correlation-id.interceptor';
@@ -28,6 +29,9 @@ import { ReferenceModule } from './reference/reference.module';
     AuthModule,
     ReferenceModule,
     ProfilesModule,
+    // After ProfilesModule: career depends on it for user visibility, and the
+    // dependency must never become mutual (see career.module.ts).
+    CareerModule,
   ],
   controllers: [AppController],
   providers: [

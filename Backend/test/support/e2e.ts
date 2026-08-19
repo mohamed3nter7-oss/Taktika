@@ -66,6 +66,12 @@ export class ApiClient {
       .patch(`/${API_PREFIX}${path}`)
       .set('X-Forwarded-For', this.ip);
   }
+
+  delete(path: string) {
+    return request(this.server)
+      .delete(`/${API_PREFIX}${path}`)
+      .set('X-Forwarded-For', this.ip);
+  }
 }
 
 // ============================================================================

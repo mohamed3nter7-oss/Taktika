@@ -174,4 +174,26 @@ export class ReferenceService {
       });
     }
   }
+
+  /**
+   * Exported seam for other modules (§3): career validates affiliation clubs
+   * here instead of querying `clubs` itself.
+   *
+   * A 400 rather than the FK's own error, because this is the enforcement
+   * point for PRD 9.2's hardest club rule — a club the user cannot find goes
+   * to the admin request queue; a free-text club name is NEVER accepted, since
+   * that reintroduces the string-duplication anomaly the schema eliminated.
+   */
+  async assertClubExists(clubId: number): Promise<void> {
+    const club = await this.prisma.club.findUnique({
+      where: { id: clubId },
+      select: { id: true },
+    });
+    if (!club) {
+      throw new BadRequestException({
+        code: ErrorCode.VALIDATION_ERROR,
+        message: 'clubId must reference an existing club.',
+      });
+    }
+  }
 }
