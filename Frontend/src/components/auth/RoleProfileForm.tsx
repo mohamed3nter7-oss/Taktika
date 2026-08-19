@@ -37,6 +37,13 @@ export function RoleProfileForm({
   positions: PositionsResponse;
 }) {
   const t = useTranslations("auth.register.profile");
+  // The heading, the subtitle and the "why this is required" line are all
+  // role-specific — "a player without a position" is not true of a coach. They
+  // live in the role's own namespace as complete sentences rather than being
+  // assembled from a shared template with the role name interpolated, because
+  // Arabic forms them as possessive constructions that cannot be built from
+  // parts. Same reason the wizard's step label is role-owned.
+  const roleText = useTranslations(config.i18nNamespace);
   const router = useRouter();
   const reloadUser = useAuthStore((state) => state.reloadUser);
   const resetDraft = useRegistrationDraft((state) => state.reset);
@@ -93,15 +100,15 @@ export function RoleProfileForm({
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold tracking-tight text-text">
-          {t("title")}
+          {roleText("profileTitle")}
         </h1>
-        <p className="text-sm text-muted">{t("subtitle")}</p>
+        <p className="text-sm text-muted">{roleText("profileSubtitle")}</p>
       </header>
 
       <FormBanner error={apiError} />
 
       {/* States the rule before the user hits it, rather than after. */}
-      <Alert tone="info">{t("whyRequired")}</Alert>
+      <Alert tone="info">{roleText("profileWhy")}</Alert>
 
       <form
         onSubmit={handleSubmit(onSubmit)}

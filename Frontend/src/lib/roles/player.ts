@@ -24,6 +24,12 @@ export const playerConfig: RoleConfig = {
 
   i18nNamespace: "roles.player",
 
+  /** Football. */
+  iconPaths: [
+    "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
+    "M12 8.5 8.2 11.2l1.45 4.3h4.7l1.45-4.3L12 8.5Z",
+  ],
+
   requiredFields: [
     {
       name: "primaryPosition",

@@ -62,8 +62,11 @@ export default function ProfileStepPage() {
     );
   }
 
+  // Reference data is what the form is built from — without it there are no
+  // options and no schema, so this says the load failed rather than rendering
+  // an empty form the user cannot complete.
   if (failed) {
-    return <Alert tone="error">{t("title")}</Alert>;
+    return <Alert tone="error">{t("loadFailed")}</Alert>;
   }
 
   // The options drive both the controls and the schema, so the form cannot be

@@ -35,7 +35,9 @@ export function CountryCityFields({
   cityError,
   disabled,
 }: Props) {
-  const t = useTranslations("auth.register.account");
+  // Country and city are asked on the identity step, which is where these
+  // labels live. Shared component, but only one step renders it.
+  const t = useTranslations("auth.register.identity");
   const common = useTranslations("common");
   const locale = useLocale();
 

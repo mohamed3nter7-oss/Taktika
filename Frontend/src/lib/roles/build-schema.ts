@@ -83,6 +83,18 @@ function fieldSchema(
       );
     }
 
+    case "text": {
+      // No trim(): the DTO does not trim these either, and a maxLength measured
+      // after a trim we do not perform would disagree with the server's.
+      const base =
+        spec.maxLength === undefined
+          ? z.string()
+          : z.string().max(spec.maxLength, { error: "validation.maxLength" });
+      return required
+        ? base.min(1, { error: "validation.required" })
+        : z.preprocess(emptyToUndefined, base.optional().nullable());
+    }
+
     case "url": {
       let base = z.string().refine(isHttpUrl, { error: "validation.url" });
       if (spec.maxLength !== undefined) {

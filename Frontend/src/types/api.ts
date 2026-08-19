@@ -59,6 +59,17 @@ export type LeagueLevel =
   | "YOUTH_ACADEMY"
   | "AMATEUR";
 
+/** backend/prisma/schema.prisma — enum CoachType. */
+export type CoachType =
+  | "HEAD"
+  | "ASSISTANT"
+  | "GOALKEEPING"
+  | "FITNESS"
+  | "YOUTH";
+
+/** backend/prisma/schema.prisma — enum AnalystType. */
+export type AnalystType = "VIDEO" | "DATA" | "TACTICAL" | "OPPOSITION";
+
 // ---------------------------------------------------------------------------
 // Error envelope (backend/src/common/filters/all-exceptions.filter.ts)
 // ---------------------------------------------------------------------------
@@ -218,7 +229,9 @@ export interface PositionsResponse {
   playerPositions: PlayerPosition[];
   preferredFeet: PreferredFoot[];
   leagueLevels: LeagueLevel[];
-  coachTypes: string[];
+  coachTypes: CoachType[];
+  // No scout config exists yet, so nothing reads this and it stays untyped
+  // rather than declaring a union the app has no labels for.
   scoutTypes: string[];
-  analystTypes: string[];
+  analystTypes: AnalystType[];
 }

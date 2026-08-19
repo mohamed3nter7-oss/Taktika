@@ -32,6 +32,9 @@ const env = { ...process.env, PATH: `${BIN}${path.delimiter}${process.env.PATH ?
 const STEPS = [
   { name: "i18n audit", command: "node scripts/audit-i18n.mjs" },
   { name: "render check", command: "node scripts/render-check.mjs" },
+  // Skips itself (exit 0) when the API is not reachable, so this stays runnable
+  // offline — see the header of check-reference.mjs.
+  { name: "reference check", command: "node scripts/check-reference.mjs" },
   { name: "typecheck", command: "tsc --noEmit" },
   { name: "lint", command: "eslint" },
 ];

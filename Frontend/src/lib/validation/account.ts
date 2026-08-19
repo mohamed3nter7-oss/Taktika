@@ -63,12 +63,18 @@ export const EMAIL_MAX = 255;
 export const HEADLINE_MAX = 120;
 export const BIO_MAX = 1000;
 
-/**
- * The account step needs the role's age floor, which lives on the role config
- * — 12 for players, 18 for everyone else. Hence a factory: nothing here knows
- * a number, and the role-selection step that lands later changes nothing.
- */
-export function buildAccountSchema(minimumAge: number) {
+/* ---------------------------------------------------------------------------
+ * Two schemas, one request.
+ *
+ * The wizard asks for credentials on one screen and identity on the next, but
+ * both submit as a single POST /auth/register. So the rules are split the way
+ * the SCREENS are, not the way the request is — a screen must be able to
+ * validate what it actually shows, and neither half can validate the other's
+ * fields because they are not mounted.
+ * ------------------------------------------------------------------------- */
+
+/** Step 2 — credentials. No age floor needed, so no factory. */
+export function buildCredentialsSchema() {
   return z.object({
     email: z
       .string()
@@ -85,7 +91,16 @@ export function buildAccountSchema(minimumAge: number) {
       .refine((value) => passwordByteLength(value) <= PASSWORD_MAX_BYTES, {
         error: "validation.passwordTooLong",
       }),
+  });
+}
 
+/**
+ * Step 3 — identity. Needs the role's age floor, which lives on the role config
+ * — 12 for players, 18 for everyone else. Hence a factory: nothing here knows
+ * a number, so adding a role changes nothing in this file.
+ */
+export function buildIdentitySchema(minimumAge: number) {
+  return z.object({
     fullName: z
       .string()
       .trim()
@@ -138,16 +153,33 @@ export function buildAccountSchema(minimumAge: number) {
   });
 }
 
-export type AccountValues = z.infer<ReturnType<typeof buildAccountSchema>>;
+export type CredentialsValues = z.infer<ReturnType<typeof buildCredentialsSchema>>;
+export type IdentityValues = z.infer<ReturnType<typeof buildIdentitySchema>>;
 
-/** Field names for the VALIDATION_ERROR fallback in lib/api/errors.ts. */
-export const ACCOUNT_FIELDS = [
-  "email",
-  "password",
+/** What POST /auth/register actually takes: the two screens recombined. */
+export type AccountValues = CredentialsValues & IdentityValues;
+
+/**
+ * Field names for the VALIDATION_ERROR fallback in lib/api/errors.ts, split by
+ * the screen that can display them.
+ *
+ * The split matters: the server validates the whole body at once, so a 400 from
+ * the identity step can name `email` — a field that step does not render. Only
+ * the fields a screen owns are passed to useApiFormError, and anything else
+ * falls through to the banner instead of being attached to nothing.
+ */
+export const CREDENTIALS_FIELDS = ["email", "password"] as const;
+
+export const IDENTITY_FIELDS = [
   "fullName",
   "dateOfBirth",
   "countryId",
   "cityId",
   "headline",
   "bio",
+] as const;
+
+export const ACCOUNT_FIELDS = [
+  ...CREDENTIALS_FIELDS,
+  ...IDENTITY_FIELDS,
 ] as const;

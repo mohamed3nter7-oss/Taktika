@@ -13,8 +13,20 @@ import type { PositionsResponse, UserRole } from "@/types/api";
  * i18n catalogues should contain the word "player".
  * =========================================================================== */
 
-/** Which control renders a field. */
-export type FieldKind = "enum-chips" | "enum-select" | "number" | "url";
+/**
+ * Which control renders a field.
+ *
+ * `text` is short free text with a max length — NOT a multi-select. The analyst
+ * DTO's `toolsUsed` reads like a list ("Wyscout, Python, Tableau") but is
+ * declared `@IsString() @MaxLength(300)`, so sending an array is a 400. Coach's
+ * `preferredFormation` ("4-2-3-1") is the same shape.
+ */
+export type FieldKind =
+  | "enum-chips"
+  | "enum-select"
+  | "number"
+  | "url"
+  | "text";
 
 /** Keys of GET /reference/positions — the enum option sets the server offers. */
 export type EnumOptionsKey = keyof PositionsResponse;
@@ -34,7 +46,7 @@ export interface FieldSpec {
   /** Inclusive bounds for `number`, mirroring the DTO's @Min/@Max. */
   min?: number;
   max?: number;
-  /** Mirrors @MaxLength for `url`. */
+  /** Mirrors @MaxLength, for `url` and `text`. */
   maxLength?: number;
 }
 
@@ -65,6 +77,17 @@ export interface RoleConfig {
   dtoKey: string;
   /** i18n namespace holding this role's labels, e.g. "roles.player". */
   i18nNamespace: string;
+  /**
+   * `d` attributes for the role card's icon, drawn on a 24x24 viewBox by the
+   * shared RoleIcon.
+   *
+   * Path data rather than JSX so this whole directory stays React-free: the
+   * verification scripts are plain Node and import these configs directly, and
+   * a `.tsx` config would need a JSX transform to do that. It also keeps the
+   * icon a property of the role's DATA, so a new role is still one file plus
+   * one line in role-config.ts — never a new component.
+   */
+  iconPaths: string[];
   /** Always visible on the profile step. Non-optional on the backend DTO. */
   requiredFields: FieldSpec[];
   /** Collapsed behind "Add more details" and genuinely skippable. */

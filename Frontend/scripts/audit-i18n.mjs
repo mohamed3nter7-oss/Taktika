@@ -193,7 +193,9 @@ const ENUMERATED = {
     "auth.verifyEmail.missingTitle", "auth.verifyEmail.missingBody",
   ],
   "auth.register.steps.${key}": [
+    "auth.register.steps.role",
     "auth.register.steps.account",
+    "auth.register.steps.identity",
     "auth.register.steps.verify",
     "auth.register.steps.profile",
   ],
@@ -215,16 +217,54 @@ const ENUMERATED = {
   // Role field labels come from the role config, so they are derived from it
   // rather than restated — a new field in a config is audited automatically.
   "roles.${role}.fields.${field}.label": roleFieldKeys(),
+  // Role-level copy the shell and the cards resolve through i18nNamespace.
+  "roles.${role}.${meta}": roleMetaKeys(),
   "enums.${optionsKey}.${value}": enumKeys(),
   "errors.${code}": errorCodeKeys(),
 };
 
+/**
+ * Every role config, discovered rather than listed.
+ *
+ * Reading the directory instead of naming files is the point: a role added
+ * without an entry here would otherwise be audited by nobody, which is exactly
+ * how COACH and ANALYST could have shipped with missing Arabic labels while
+ * this script reported "no issues".
+ */
+function roleConfigSources() {
+  const dir = path.join(SRC, "lib/roles");
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".ts"))
+    .map((f) => fs.readFileSync(path.join(dir, f), "utf8"))
+    .filter((src) => /i18nNamespace:\s*"/.test(src))
+    .map((src) => ({
+      ns: /i18nNamespace:\s*"([^"]+)"/.exec(src)[1],
+      fields: [...src.matchAll(/i18nKey:\s*"([^"]+)"/g)].map((m) => m[1]),
+    }));
+}
+
 function roleFieldKeys() {
-  const src = fs.readFileSync(path.join(SRC, "lib/roles/player.ts"), "utf8");
-  const ns = /i18nNamespace:\s*"([^"]+)"/.exec(src)[1];
-  return [...src.matchAll(/i18nKey:\s*"([^"]+)"/g)].map(
-    (m) => `${ns}.fields.${m[1]}.label`,
+  return roleConfigSources().flatMap(({ ns, fields }) =>
+    fields.map((f) => `${ns}.fields.${f}.label`),
   );
+}
+
+/**
+ * The strings a role owns as complete sentences rather than as fragments
+ * interpolated into a shared template — Arabic forms these as possessive
+ * constructions, so they cannot be assembled from parts.
+ */
+function roleMetaKeys() {
+  const META = [
+    "name",
+    "tagline",
+    "stepLabel",
+    "profileTitle",
+    "profileSubtitle",
+    "profileWhy",
+  ];
+  return roleConfigSources().flatMap(({ ns }) => META.map((k) => `${ns}.${k}`));
 }
 
 function enumKeys() {
@@ -239,6 +279,8 @@ function enumKeys() {
     ...grab("PlayerPosition").map((v) => `enums.playerPositions.${v}`),
     ...grab("PreferredFoot").map((v) => `enums.preferredFeet.${v}`),
     ...grab("LeagueLevel").map((v) => `enums.leagueLevels.${v}`),
+    ...grab("CoachType").map((v) => `enums.coachTypes.${v}`),
+    ...grab("AnalystType").map((v) => `enums.analystTypes.${v}`),
   ];
 }
 

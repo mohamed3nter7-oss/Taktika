@@ -127,23 +127,29 @@
       "stepLabel": "Step {current} of {total}",
       "stepProgress": "Step {current} of {total}: {name}",
       "steps": {
+        "role": "Your role",
         "account": "Your account",
+        "identity": "About you",
         "verify": "Verify email",
-        "profile": "Player details"
+        "profile": "Your details"
       },
       "account": {
         "title": "Create your account",
-        "subtitle": "Four things to type. Everything else is a tap.",
-        "credentialsLegend": "Sign-in details",
-        "identityLegend": "About you",
+        "subtitle": "Two things to type.",
         "email": "Email",
         "emailHint": "We send one verification message here. Nothing else.",
         "password": "Password",
         "passwordHint": "At least {min} characters, up to {maxBytes} bytes. Arabic letters use two bytes each, so about {arabicChars} characters.",
+        "submit": "Continue",
+        "emailTakenAction": "Sign in instead"
+      },
+      "identity": {
+        "title": "About you",
+        "subtitle": "Your name, your age, and where you are.",
         "fullName": "Full name",
         "fullNameHint": "As you want it to appear to scouts and clubs.",
         "dateOfBirth": "Date of birth",
-        "ageRule": "Players must be at least {minimumAge}. We use this to show your age on your profile — never your date of birth.",
+        "ageRule": "You must be at least {minimumAge}. We use this to show your age on your profile — never your date of birth.",
         "country": "Country",
         "city": "City",
         "cityDisabled": "Choose a country first",
@@ -154,9 +160,7 @@
         "bio": "Bio",
         "bioHint": "A short introduction. You can change this any time.",
         "submit": "Create account",
-        "submitting": "Creating account…",
-        "haveAccount": "Already have an account?",
-        "emailTakenAction": "Sign in instead"
+        "submitting": "Creating account…"
       },
       "verify": {
         "title": "Check your inbox",
@@ -173,15 +177,20 @@
         "startOver": "Start again"
       },
       "profile": {
-        "title": "Your player details",
-        "subtitle": "This is what makes you findable. It takes about thirty seconds.",
-        "whyRequired": "A player without a position does not appear in search, so this step cannot be skipped.",
+        "loadFailed": "We could not load the options for this step. Check your connection and try again.",
         "moreDetails": "Add more details",
         "hideDetails": "Hide extra details",
         "optionalNote": "All optional. You can add them later from your profile.",
         "submit": "Finish and continue",
         "submitting": "Saving…",
         "skip": "Skip the extra details"
+      },
+      "role": {
+        "title": "What brings you to Taktika?",
+        "subtitle": "Choose how you want to be found. It takes one tap.",
+        "cannotChange": "You cannot change this later — your role decides what your profile holds and how people find you.",
+        "moreSoon": "Scouts, physiotherapists and club staff are coming soon.",
+        "haveAccount": "Already have an account?"
       }
     },
     "verifyEmail": {
@@ -293,6 +302,63 @@
           "label": "Portfolio link",
           "hint": "A link to your reel or profile elsewhere. Must start with http:// or https://"
         }
+      },
+      "tagline": "Get found by the scouts and clubs looking for your position.",
+      "stepLabel": "Player details",
+      "profileTitle": "Your player details",
+      "profileSubtitle": "This is what makes you findable. It takes about thirty seconds.",
+      "profileWhy": "A player without a position does not appear in search, so this step cannot be skipped."
+    },
+    "coach": {
+      "name": "Coach",
+      "tagline": "Show the squads you have built and the football you play.",
+      "stepLabel": "Coach details",
+      "profileTitle": "Your coaching details",
+      "profileSubtitle": "This is what makes you findable. It takes about thirty seconds.",
+      "profileWhy": "A coach without a coaching role does not appear in search, so this step cannot be skipped.",
+      "fields": {
+        "coachType": {
+          "label": "Coaching role",
+          "hint": "The role you would be hired for."
+        },
+        "yearsExperience": {
+          "label": "Years of experience",
+          "hint": "Between {min} and {max}."
+        },
+        "preferredFormation": {
+          "label": "Preferred formation",
+          "hint": "For example 4-2-3-1. Up to {maxLength} characters."
+        },
+        "portfolioLink": {
+          "label": "Portfolio link",
+          "hint": "A link to your work elsewhere. Must start with http:// or https://"
+        }
+      }
+    },
+    "analyst": {
+      "name": "Analyst",
+      "tagline": "Put your match analysis in front of the clubs that need it.",
+      "stepLabel": "Analyst details",
+      "profileTitle": "Your analysis details",
+      "profileSubtitle": "This is what makes you findable. It takes about thirty seconds.",
+      "profileWhy": "An analyst without a speciality does not appear in search, so this step cannot be skipped.",
+      "fields": {
+        "analystType": {
+          "label": "Analysis speciality",
+          "hint": "What you mostly work on."
+        },
+        "toolsUsed": {
+          "label": "Tools you use",
+          "hint": "Separate them with commas. For example: Wyscout, Python, Tableau."
+        },
+        "yearsExperience": {
+          "label": "Years of experience",
+          "hint": "Between {min} and {max}."
+        },
+        "portfolioLink": {
+          "label": "Portfolio link",
+          "hint": "A link to your work elsewhere. Must start with http:// or https://"
+        }
       }
     }
   },
@@ -320,6 +386,19 @@
       "THIRD_DIVISION": "Third Division",
       "YOUTH_ACADEMY": "Youth academy",
       "AMATEUR": "Amateur"
+    },
+    "coachTypes": {
+      "HEAD": "Head coach",
+      "ASSISTANT": "Assistant coach",
+      "GOALKEEPING": "Goalkeeping coach",
+      "FITNESS": "Fitness coach",
+      "YOUTH": "Youth coach"
+    },
+    "analystTypes": {
+      "VIDEO": "Video analyst",
+      "DATA": "Data analyst",
+      "TACTICAL": "Tactical analyst",
+      "OPPOSITION": "Opposition analyst"
     }
   },
   "validation": {
@@ -332,7 +411,7 @@
     "fullNameTooLong": "Name must be 100 characters or fewer.",
     "date": "Enter a valid date.",
     "dateInFuture": "Date of birth cannot be in the future.",
-    "underage": "You must be at least {minimumAge} to register as a player.",
+    "underage": "You must be at least {minimumAge} to register.",
     "headlineTooLong": "Headline must be 120 characters or fewer.",
     "bioTooLong": "Bio must be 1000 characters or fewer.",
     "number": "Enter a whole number.",
