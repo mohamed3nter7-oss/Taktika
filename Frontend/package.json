@@ -9,7 +9,7 @@
     "lint": "eslint",
     "audit:i18n": "node scripts/audit-i18n.mjs",
     "check:render": "node scripts/render-check.mjs",
-    "check": "npm run audit:i18n && npm run check:render && tsc --noEmit && eslint"
+    "check": "node scripts/check.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

@@ -8,7 +8,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const API_PROXY_TARGET = process.env.API_PROXY_TARGET ?? "http://localhost:3000";
 
 const nextConfig: NextConfig = {
-  // This app lives in a monorepo next to Backend/, which has its own lockfile.
+  // This app lives in a monorepo next to backend/, which has its own lockfile.
   // Pinning the root stops Next from walking up and inferring the wrong one.
   turbopack: {
     root: __dirname,

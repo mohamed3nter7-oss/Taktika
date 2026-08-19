@@ -391,8 +391,60 @@ Priority order (test what would be catastrophic, not what is easy):
 
 ## 14. Commands
 
+### Cold start — from a powered-off machine to a working stack
+
+Three commands, in this order. Each runs in its own shell and stays running;
+none of them daemonise. Repo layout is `backend/` and `Frontend/` — note the
+casing, it is lowercase `backend` in git and must stay that way (§14, "Casing").
+
 ```bash
+# 1. Database — from backend/
+docker compose up -d
+```
+Occupies **host port 5433** (container 5432).
+Succeeded when `docker ps` lists `postgres_db` as `Up`, and
+`docker exec postgres_db psql -U myuser -d mydatabase -c "select version();"`
+prints **PostgreSQL 16**.
+⚠ Port **5432 belongs to the native `postgresql-x64-18` Windows service** — a
+different server with none of this schema in it. If `DATABASE_URL` ever says
+5432, the API talks to the wrong database and tables appear to vanish. It must
+say **5433**.
+
+```bash
+# 2. API — from backend/, second shell
 npm run start:dev
+```
+Occupies **port 3000**, all routes under the `/api/v1` prefix.
+Succeeded when the log ends with `Nest application successfully started`.
+Verify: `curl -o /dev/null -w "%{http_code}" http://localhost:3000/api/v1` → `200`.
+Swagger is at <http://localhost:3000/api/v1/docs>.
+`EADDRINUSE ... :::3000` means a previous run is still alive — find it with
+`netstat -ano | grep ":3000 "` and kill that PID. Nest logs
+`successfully started` *before* it binds the port, so that line alone does not
+mean the server is listening; the `curl` is the real check.
+
+```bash
+# 3. Web — from Frontend/, third shell
+npm run dev
+```
+Occupies **port 3001**.
+Succeeded when it prints `✓ Ready in <n>ms`.
+Verify: <http://localhost:3001/register> renders the form (and `/ar/register`
+renders it right-to-left).
+The browser never calls port 3000 directly — `next.config.ts` rewrites
+`/api/v1/*` to `API_PROXY_TARGET` so the refresh cookie stays first-party (§9).
+So the frontend starts fine with the API down, and only fails on submit.
+
+### Casing
+
+The directory is `backend/`, lowercase, in git and on disk. Windows is
+case-insensitive so `cd Backend` works locally and hides a mismatch that breaks
+on Linux at deploy time. Check with `git ls-files | grep -oE '^[^/]+/' | sort -u`
+— it must print exactly `Frontend/` and `backend/`, never both spellings.
+
+### Everything else
+
+```bash
 npm run build && npm run start:prod
 npx prisma migrate dev --name <name>
 npx prisma migrate deploy        # production only
@@ -400,6 +452,11 @@ npx prisma generate
 npx prisma studio
 npm run test / npm run test:e2e
 ```
+
+Frontend checks run as one attributed suite: `npm run check` in `Frontend/`
+prints `✓ [n/4] <step>` per step and names the step that failed. Never chain
+these with bare `&&` — a failing step then reads as a broken project instead of
+a broken step. Next 16 removed `next lint`; lint is plain `eslint`.
 
 ## 15. Ask before doing
 
